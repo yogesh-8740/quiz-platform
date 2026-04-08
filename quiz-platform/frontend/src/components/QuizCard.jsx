@@ -5,16 +5,18 @@ export default function QuizCard({ quiz }) {
   const navigate = useNavigate()
 
   return (
-    <div className="card">
-      <h3>{quiz.title}</h3>
-      <p>{quiz.description}</p>
+    <div className="quiz-card">
+      <div>
+        <h3>{quiz.title}</h3>
+        <p>{quiz.description || 'No description provided yet.'}</p>
+      </div>
 
-      <button
-        className="btn btn-primary"
-        onClick={() => navigate(`/quiz/${quiz.id}`)}   // ✅ FIX (NO :)
-      >
-        Start Quiz
-      </button>
+      <div className="quiz-card-footer">
+        <span className="badge badge-accent">{quiz.questionCount || 0} questions</span>
+        <button className="btn btn-primary" onClick={() => navigate(`/quiz/${quiz.id}`)}>
+          Start Quiz
+        </button>
+      </div>
     </div>
   )
 }

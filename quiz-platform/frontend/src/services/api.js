@@ -1,7 +1,7 @@
 import axios from 'axios'
 
 const api = axios.create({
-  baseURL: 'http://localhost:8080/api/quizzes',
+  baseURL: 'http://localhost:8082/api',
   headers: { 'Content-Type': 'application/json' }
 })
 
@@ -13,9 +13,9 @@ api.interceptors.response.use(
   }
 )
 
-export const getAllQuizzes = () => api.get('/')
-export const getQuizById = (id) => api.get(`/${id}`)   // ✅ FIX
-export const createQuiz = (data) => api.post('/', data)
+export const getAllQuizzes = () => api.get('/quiz')
+export const getQuizById = (id) => api.get(`/quiz/${id}`)
+export const createQuiz = (data) => api.post('/quiz', data)
 export const addQuestion = (data) => api.post('/question', data)
 export const submitQuiz = (data) => api.post('/submit', data)
 export const getAllResults = () => api.get('/results')

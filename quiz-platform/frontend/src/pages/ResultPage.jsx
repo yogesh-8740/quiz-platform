@@ -19,66 +19,83 @@ export default function ResultPage() {
   const time = attemptedAt ? new Date(attemptedAt).toLocaleString() : ''
 
   return (
-    <div className="container" style={{ paddingTop: 40, maxWidth: 560 }}>
-      <div className="card" style={{ textAlign: 'center', padding: '40px 32px', position: 'relative', overflow: 'hidden' }}>
-        <div style={{
-          position: 'absolute', top: 0, left: 0, right: 0, height: 4,
-          background: `linear-gradient(90deg, ${gradeColor}, ${gradeColor}88)`
-        }} />
-
-        {/* Grade badge */}
-        <div style={{
-          width: 90, height: 90, borderRadius: '50%', margin: '0 auto 20px',
-          background: `${gradeColor}20`, border: `3px solid ${gradeColor}`,
-          display: 'flex', alignItems: 'center', justifyContent: 'center',
-          fontSize: '2.2rem', fontWeight: 800, color: gradeColor,
-          fontFamily: 'DM Mono, monospace'
-        }}>{grade}</div>
-
-        <div style={{ fontSize: '1.5rem', marginBottom: 6 }}>
-          {percentage >= 70 ? '🎉' : percentage >= 50 ? '👍' : '💪'}
-        </div>
-        <h1 style={{ fontSize: '1.6rem', fontWeight: 700, marginBottom: 6 }}>
-          {percentage >= 70 ? 'Excellent!' : percentage >= 50 ? 'Good Job!' : 'Keep Practicing!'}
-        </h1>
-        <p style={{ color: '#888899', marginBottom: 28, fontSize: '0.95rem' }}>
-          {username} · {quizTitle}
-        </p>
-
-        {/* Score circle */}
-        <div style={{
-          background: '#13131a', border: '1px solid #2a2a3e', borderRadius: 16,
-          padding: '24px', marginBottom: 24
-        }}>
-          <div style={{ fontSize: '3.5rem', fontWeight: 800, color: gradeColor, fontFamily: 'DM Mono, monospace', lineHeight: 1 }}>
-            {score}<span style={{ fontSize: '1.5rem', color: '#888899' }}>/{totalQuestions}</span>
+    <div className="container" style={{ paddingTop: 40, maxWidth: 980 }}>
+      <div className="result-panel">
+        <div className="result-header">
+          <div>
+            <div className="section-label">Quiz Complete</div>
+            <h1 className="page-title">Your Result</h1>
+            <p className="page-copy">Review your score and see which questions you answered correctly.</p>
           </div>
-          <div style={{ color: '#888899', fontSize: '0.9rem', marginTop: 4 }}>Questions Correct</div>
 
-          <div style={{
-            background: '#1c1c28', borderRadius: 8, height: 10, overflow: 'hidden', margin: '16px 0 8px'
-          }}>
-            <div style={{
-              height: '100%', borderRadius: 8,
-              background: `linear-gradient(90deg, ${gradeColor}aa, ${gradeColor})`,
-              width: `${percentage}%`, transition: 'width 1s ease'
-            }} />
-          </div>
-          <div style={{ fontSize: '1.8rem', fontWeight: 700, color: gradeColor, fontFamily: 'DM Mono, monospace' }}>
-            {percentage}%
+          <div className="grade-pill" style={{ borderColor: gradeColor, color: gradeColor }}>
+            {percentage >= 70 ? 'Passed' : percentage >= 50 ? 'Near Passing' : 'Needs Practice'}
           </div>
         </div>
 
-        {time && (
-          <p style={{ color: '#555566', fontSize: '0.8rem', marginBottom: 24, fontFamily: 'DM Mono, monospace' }}>
-            Attempted: {time}
-          </p>
-        )}
+        <div className="result-grid">
+          <div className="metric-card">
+            <div className="metric-label">Score</div>
+            <div className="metric-value">{score}/{totalQuestions}</div>
+          </div>
+          <div className="metric-card">
+            <div className="metric-label">Accuracy</div>
+            <div className="metric-value">{percentage}%</div>
+          </div>
+          <div className="metric-card">
+            <div className="metric-label">Grade</div>
+            <div className="metric-value">{grade}</div>
+          </div>
+          <div className="metric-card">
+            <div className="metric-label">Attempted</div>
+            <div className="metric-value">{time}</div>
+          </div>
+        </div>
 
-        <div style={{ display: 'flex', gap: 12, justifyContent: 'center' }}>
-          <button className="btn btn-primary" onClick={() => navigate('/')}>← Back to Quizzes</button>
+        <div className="actions-row" style={{ marginTop: 24 }}>
+          <button className="btn btn-primary" onClick={() => navigate('/')}>Back to Quizzes</button>
           <button className="btn btn-secondary" onClick={() => navigate(`/quiz/${currentResult.quizId}`)}>Retry Quiz</button>
         </div>
+      </div>
+
+      <div className="review-section">
+        <div className="section-title">Review Answers</div>
+        {currentResult.reviewQuestions.map((item, index) => (
+          <div key={item.id} className={`review-card ${item.correct ? 'review-correct' : 'review-wrong'}`}>
+            <div className="review-card-header">
+              <div>
+                <div className="review-question-number">Question {index + 1}</div>
+                <p className="review-question-text">{item.questionText}</p>
+              </div>
+              <span className={`badge ${item.correct ? 'badge-success' : 'badge-danger'}`}>
+                {item.correct ? 'Correct' : 'Incorrect'}
+              </span>
+            </div>
+
+            <div className="answer-grid">
+              {item.options.map(option => {
+                const isSelected = option === item.selectedAnswer
+                const isCorrect = option === item.correctAnswer
+                return (
+                  <button
+                    key={option}
+                    type="button"
+                    className={`answer-pill ${isSelected ? 'selected' : ''} ${isCorrect ? 'correct' : ''} ${!item.correct && isSelected ? 'wrong' : ''}`}
+                  >
+                    {option}
+                  </button>
+                )
+              })}
+            </div>
+
+            {!item.correct && item.selectedAnswer && (
+              <div className="review-footer">
+                <span>Correct answer:</span>
+                <strong>{item.correctAnswer}</strong>
+              </div>
+            )}
+          </div>
+        ))}
       </div>
     </div>
   )

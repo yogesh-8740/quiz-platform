@@ -51,26 +51,76 @@ export default function QuizPage() {
     }
   }
 
-  if (loading) return <p>Loading...</p>
-  if (!quiz) return <p>{error}</p>
+  if (loading) {
+    return <div className="loading">Loading quiz...</div>
+  }
+
+  if (!quiz) {
+    return <div className="error-msg">{error || 'Unable to load quiz.'}</div>
+  }
+
+  const totalQuestions = quiz.questions?.length || 0
+  const completed = Object.keys(answers).length
+  const progress = totalQuestions > 0 ? Math.round((completed / totalQuestions) * 100) : 0
+  const canSubmit = totalQuestions > 0 && completed === totalQuestions
 
   return (
-    <div>
-      <h2>{quiz.title}</h2>
-
-      {quiz.questions.map(q => (
-        <div key={q.id}>
-          <p>{q.questionText}</p>
-
-          {q.options.map((opt, i) => (
-            <button key={i} onClick={() => handleAnswer(q.id, opt)}>
-              {opt}
-            </button>
-          ))}
+    <div className="container" style={{ paddingTop: 40, maxWidth: 980 }}>
+      <div className="page-header">
+        <div>
+          <p className="section-label">Quiz Challenge</p>
+          <h1 className="page-title">{quiz.title}</h1>
+          <p className="page-copy">Answer all questions and review your result in detail.</p>
         </div>
-      ))}
+        <div className="quiz-summary">
+          <span className="badge badge-accent">{totalQuestions} Questions</span>
+          <span className="badge badge-secondary">{completed} Answered</span>
+        </div>
+      </div>
 
-      <button onClick={handleSubmit}>Submit</button>
+      <div className="progress-bar">
+        <div className="progress-track">
+          <div className="progress-fill" style={{ width: `${progress}%` }} />
+        </div>
+        <div className="progress-label">Progress: {progress}%</div>
+      </div>
+
+      <div className="quiz-panel">
+        {quiz.questions.map((q, index) => (
+          <div className="question-card" key={q.id}>
+            <div className="question-heading">
+              <div>
+                <div className="question-number">Question {index + 1}</div>
+                <p className="question-text">{q.questionText}</p>
+              </div>
+              <span className="badge badge-accent">{q.options.length} choices</span>
+            </div>
+
+            <div className="answer-grid">
+              {q.options.map((opt, i) => {
+                const selected = answers[q.id] === opt
+                return (
+                  <button
+                    key={i}
+                    type="button"
+                    className={`answer-btn ${selected ? 'selected' : ''}`}
+                    onClick={() => handleAnswer(q.id, opt)}
+                  >
+                    {opt}
+                  </button>
+                )
+              })}
+            </div>
+          </div>
+        ))}
+      </div>
+
+      <div className="actions-row">
+        <button className="btn btn-primary" disabled={!canSubmit} onClick={handleSubmit}>
+          {canSubmit ? 'Submit Quiz' : `Answer all ${totalQuestions} questions`}
+        </button>
+        <button className="btn btn-secondary" onClick={() => navigate('/')}>Back to Home</button>
+      </div>
     </div>
   )
 }

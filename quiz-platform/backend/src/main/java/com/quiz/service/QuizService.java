@@ -58,12 +58,25 @@ public class QuizService {
                 .orElseThrow(() -> new RuntimeException("Quiz not found"));
         List<Question> questions = questionRepository.findByQuizId(request.getQuizId());
         int score = 0;
+        List<ReviewQuestionDTO> reviewQuestions = new ArrayList<>();
+
         for (Question q : questions) {
             String submitted = request.getAnswers().get(q.getId());
-            if (submitted != null && submitted.equals(q.getCorrectAnswer())) {
+            boolean correct = submitted != null && submitted.equals(q.getCorrectAnswer());
+            if (correct) {
                 score++;
             }
+
+            ReviewQuestionDTO review = new ReviewQuestionDTO();
+            review.setId(q.getId());
+            review.setQuestionText(q.getQuestionText());
+            review.setOptions(q.getOptions());
+            review.setSelectedAnswer(submitted);
+            review.setCorrectAnswer(q.getCorrectAnswer());
+            review.setCorrect(correct);
+            reviewQuestions.add(review);
         }
+
         Result result = new Result();
         result.setUsername(request.getUsername());
         result.setScore(score);
@@ -72,7 +85,9 @@ public class QuizService {
         result.setQuizTitle(quiz.getTitle());
         result.setAttemptedAt(LocalDateTime.now());
         Result saved = resultRepository.save(result);
-        return toResultDTO(saved);
+        ResultDTO dto = toResultDTO(saved);
+        dto.setReviewQuestions(reviewQuestions);
+        return dto;
     }
 
     public List<ResultDTO> getAllResults() {

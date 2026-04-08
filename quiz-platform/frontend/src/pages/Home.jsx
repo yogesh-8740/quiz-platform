@@ -79,7 +79,7 @@ export default function Home() {
           <p>No quizzes yet. Ask the admin to create some!</p>
         </div>
       )}
-      <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fill, minmax(280px, 1fr))', gap: 20 }}>
+      <div className="quiz-grid">
         {quizzes.map(quiz => (
           <QuizCard key={quiz.id} quiz={quiz} />
         ))}

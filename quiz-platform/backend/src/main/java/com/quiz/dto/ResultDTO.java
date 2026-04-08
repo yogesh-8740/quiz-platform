@@ -1,6 +1,7 @@
 package com.quiz.dto;
 
 import java.time.LocalDateTime;
+import java.util.List;
 
 public class ResultDTO {
     private Long id;
@@ -11,6 +12,7 @@ public class ResultDTO {
     private String quizTitle;
     private LocalDateTime attemptedAt;
     private double percentage;
+    private List<ReviewQuestionDTO> reviewQuestions;
 
     public Long getId() { return id; }
     public void setId(Long id) { this.id = id; }
@@ -35,4 +37,7 @@ public class ResultDTO {
 
     public double getPercentage() { return percentage; }
     public void setPercentage(double percentage) { this.percentage = percentage; }
+
+    public List<ReviewQuestionDTO> getReviewQuestions() { return reviewQuestions; }
+    public void setReviewQuestions(List<ReviewQuestionDTO> reviewQuestions) { this.reviewQuestions = reviewQuestions; }
 }

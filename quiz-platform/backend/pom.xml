@@ -10,7 +10,7 @@
     <parent>
         <groupId>org.springframework.boot</groupId>
         <artifactId>spring-boot-starter-parent</artifactId>
-        <version>3.5.13</version>
+        <version>3.3.4</version>
         <relativePath/>
     </parent>
 
@@ -76,6 +76,10 @@
             <plugin>
                 <groupId>org.springframework.boot</groupId>
                 <artifactId>spring-boot-maven-plugin</artifactId>
+                <version>3.3.4</version>
+                <configuration>
+                    <mainClass>com.quiz.QuizPlatformApplication</mainClass>
+                </configuration>
             </plugin>
         </plugins>
     </build>

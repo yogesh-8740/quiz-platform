@@ -158,7 +158,7 @@ export default function AdminPage() {
 
       {tab === 'list' && (
         <div>
-          <h2 style={{ fontSize: '1rem', fontWeight: 600, color: '#888899', marginBottom: 16, textTransform: 'uppercase', letterSpacing: '0.05em', fontSize: '0.8rem' }}>
+          <h2 style={{ fontSize: '0.8rem', fontWeight: 600, color: '#888899', marginBottom: 16, textTransform: 'uppercase', letterSpacing: '0.05em' }}>
             All Quizzes ({quizzes.length})
           </h2>
           {quizzes.length === 0 && (
