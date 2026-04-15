@@ -11,6 +11,7 @@ export default function QuizPage() {
   const [quiz, setQuiz] = useState(null)
   const [answers, setAnswers] = useState({})
   const [loading, setLoading] = useState(true)
+  const [submitting, setSubmitting] = useState(false)
   const [error, setError] = useState('')
 
   useEffect(() => {
@@ -19,23 +20,29 @@ export default function QuizPage() {
       return
     }
 
-    getQuizById(id)   // ✅ FIX
-      .then(res => {
-        setQuiz(res.data)
-        setLoading(false)
-      })
-      .catch(err => {
-        setError(err.message)
-        setLoading(false)
-      })
-
+    fetchQuiz()
   }, [id, username, navigate])
+
+  const fetchQuiz = async () => {
+    try {
+      const res = await getQuizById(id)
+      setQuiz(res.data)
+    } catch (err) {
+      setError('Failed to load quiz')
+    } finally {
+      setLoading(false)
+    }
+  }
 
   const handleAnswer = (qid, option) => {
     setAnswers(prev => ({ ...prev, [qid]: option }))
   }
 
   const handleSubmit = async () => {
+    if (submitting) return
+
+    setSubmitting(true)
+
     try {
       const res = await submitQuiz({
         quizId: parseInt(id),
@@ -47,7 +54,9 @@ export default function QuizPage() {
       navigate('/result')
 
     } catch (err) {
-      setError(err.message)
+      setError('Failed to submit quiz')
+    } finally {
+      setSubmitting(false)
     }
   }
 
@@ -66,18 +75,21 @@ export default function QuizPage() {
 
   return (
     <div className="container" style={{ paddingTop: 40, maxWidth: 980 }}>
+      
       <div className="page-header">
         <div>
           <p className="section-label">Quiz Challenge</p>
           <h1 className="page-title">{quiz.title}</h1>
           <p className="page-copy">Answer all questions and review your result in detail.</p>
         </div>
+
         <div className="quiz-summary">
           <span className="badge badge-accent">{totalQuestions} Questions</span>
-          <span className="badge badge-secondary">{completed} Answered</span>
+          <span className="badge badge-warning">{completed} Answered</span>
         </div>
       </div>
 
+      {/* Progress */}
       <div className="progress-bar">
         <div className="progress-track">
           <div className="progress-fill" style={{ width: `${progress}%` }} />
@@ -85,20 +97,26 @@ export default function QuizPage() {
         <div className="progress-label">Progress: {progress}%</div>
       </div>
 
+      {/* Questions */}
       <div className="quiz-panel">
         {quiz.questions.map((q, index) => (
           <div className="question-card" key={q.id}>
+            
             <div className="question-heading">
               <div>
                 <div className="question-number">Question {index + 1}</div>
                 <p className="question-text">{q.questionText}</p>
               </div>
-              <span className="badge badge-accent">{q.options.length} choices</span>
+
+              <span className="badge badge-accent">
+                {q.options.length} choices
+              </span>
             </div>
 
             <div className="answer-grid">
               {q.options.map((opt, i) => {
                 const selected = answers[q.id] === opt
+
                 return (
                   <button
                     key={i}
@@ -111,16 +129,35 @@ export default function QuizPage() {
                 )
               })}
             </div>
+
           </div>
         ))}
       </div>
 
+      {/* Actions */}
       <div className="actions-row">
-        <button className="btn btn-primary" disabled={!canSubmit} onClick={handleSubmit}>
-          {canSubmit ? 'Submit Quiz' : `Answer all ${totalQuestions} questions`}
+        <button
+          className="btn btn-primary"
+          disabled={!canSubmit || submitting}
+          onClick={handleSubmit}
+        >
+          {submitting
+            ? 'Submitting...'
+            : canSubmit
+            ? 'Submit Quiz'
+            : `Answer all ${totalQuestions} questions`}
         </button>
-        <button className="btn btn-secondary" onClick={() => navigate('/')}>Back to Home</button>
+
+        <button
+          className="btn btn-secondary"
+          onClick={() => navigate('/')}
+        >
+          Back to Home
+        </button>
       </div>
+
+      {/* Error */}
+      {error && <div className="error-msg" style={{ marginTop: 20 }}>{error}</div>}
     </div>
   )
 }
